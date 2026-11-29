@@ -361,7 +361,7 @@ function preTip(code) {
 function courseRow(code, st, opt) {
   opt = opt || {}; const x = CC(code); const on = S.rmSel === code;
   return `<div class="cr-wrap f-course-wrap ${on ? 'pinned' : ''}">${preTip(code)}<div class="f-course ${st === 'rec' ? 'rec' : ''} ${opt.flash ? 'flash' : ''}">
-    <button type="button" class="f-course-main" data-act="rmSel" data-c="${code}" aria-expanded="${on}" aria-label="${esc(x.n)}, 누르면 선수과목 보기"><b>${esc(x.n)}${st === 'rec' ? ' <small>추천</small>' : ''}</b><span>${x.cr}학점 (${code})</span></button>
+    <div class="f-course-main"><b>${esc(x.n)}${st === 'rec' ? ' <small>추천</small>' : ''}</b><span>${x.cr}학점 (${code})</span></div>
     <button type="button" class="cr-info f-info" data-act="rmSel" data-c="${code}" aria-expanded="${on}" aria-label="${esc(x.n)} 선수과목 보기">ⓘ</button>
   </div></div>`;
 }
