@@ -788,6 +788,10 @@ const TOUR = [
   { s: 'req', from: 'home', q: () => document.querySelector('#tabs [data-tab="roadmap"]'), tap: true, t: '로드맵으로 이동', d: '하단 탭에서 로드맵을 누르면 학기별 로드맵으로 넘어갑니다. 강조된 탭을 눌러 보세요.' },
   // 로드맵 1: 학기에 과목이 담겨 있는 모습(이번 학기 펼침)
   { s: 'roadmap', q: () => document.getElementById('sem-' + NOW_TERM), t: '학기별 로드맵', d: '지난 학기에는 이수한 과목과 남은 학기에는 들을 과목을 담아서 관리할 수 있습니다.' },
+  // 로드맵 1-2: 과목 옆 ⓘ — 눌러서 선수과목의 이수/미이수를 확인(홈의 ! 표시와 헷갈리지 않게 따로 설명)
+  { s: 'roadmap', pre: () => { const list = nowCodes(); S.rmSel = list.find(c => prereqs(c).length) || list[0] || null; },
+    q: () => document.querySelector('#screen .cr-wrap.pinned'), box: el => [el, el.querySelector('.f-tip')], em: () => document.querySelector('#screen .cr-wrap.pinned .f-info'),
+    t: '선수과목 확인', d: '과목 옆 ⓘ를 누르면 먼저 들어야 하는 선수과목과 그 과목의 이수·미이수 여부를 확인할 수 있습니다.' },
   // 로드맵 2: 다음 학기의 '+ 과목 추가' 버튼을 따로 강조
   { s: 'roadmap', q: () => { const f = semesters(S.profile).find(x => x.k === 'future'); return f && document.getElementById('sem-' + f.id); }, em: () => { const f = semesters(S.profile).find(x => x.k === 'future'); return f && document.querySelector(`#sem-${f.id} .f-add`); }, t: '다음 학기 계획', d: '"+ 과목 추가"로 다음 학기 계획을 세웁니다.' }
 ];
@@ -807,7 +811,8 @@ function tour(i = 0, dir = 1) {
   const step = TOUR[i]; if (!step) return tourEnd();
   tourAt = i;
   const want = step.from ? [{ s: step.from, p: {} }, { s: step.s, p: {} }] : [{ s: step.s, p: {} }];
-  if (S.stack.map(x => x.s).join() !== want.map(x => x.s).join()) { S.stack = want; render(0); }
+  const prevSel = S.rmSel; S.rmSel = null; if (step.pre) step.pre();
+  if (S.stack.map(x => x.s).join() !== want.map(x => x.s).join()) { S.stack = want; render(0); } else if (S.rmSel !== prevSel) render(0);
   // 기다리지 않고 바로 그려요(스크롤과 위치 계산은 같은 순간에 끝나서 어긋나지 않아요)
   const el = typeof step.q === 'function' ? step.q() : document.querySelector('#screen ' + step.q);
   if (!el) return tour(i + dir, dir);
@@ -832,6 +837,12 @@ function tourFit(el, pad) {
   if (L > R) return tourRect(el, 3);
   return { x: L - o.left - pad, y: T - o.top - pad, w: R - L + pad * 2, h: B - T + pad * 2, rad: 12 };
 }
+// 여러 요소(과목 줄 + 선수과목 말풍선)를 한 상자로
+function tourUnion(els, pad) {
+  const o = tourOrigin(), phone = document.getElementById('phone'); let L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+  els.forEach(e => { const r = e.getBoundingClientRect(); if (!r.width) return; L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
+  return { x: L - o.left - pad, y: T - o.top - pad, w: R - L + pad * 2, h: B - T + pad * 2, rad: 16, W: phone.clientWidth, H: phone.clientHeight };
+}
 // 덮개가 그려질 자리(휴대폰 안쪽 왼쪽 위)를 실제로 재요
 function tourOrigin() {
   const m = document.createElement('div'); m.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0';
@@ -840,7 +851,7 @@ function tourOrigin() {
 function tourDraw(i, el) {
   document.querySelectorAll('.toast').forEach(t => t.remove()); // 안내 말풍선과 겹치지 않게
   const step = TOUR[i], last = i === TOUR.length - 1;
-  const { x, y, w, h, rad, W, H } = tourRect(el), below = y + h / 2 < H / 2;
+  const { x, y, w, h, rad, W, H } = step.box ? tourUnion(step.box(el).filter(Boolean), 8) : tourRect(el), below = y + h / 2 < H / 2;
   const tipPos = below ? `top:${Math.min(y + h + 12, H - 210)}px` : `bottom:${Math.max(H - y + 12, 20)}px`;
   // 눌러야 하는 버튼은 진하게 강조(깜빡이는 테두리)
   const emEl = step.tap ? el : typeof step.em === 'function' ? step.em() : step.em ? document.querySelector('#screen ' + step.em) : null;
