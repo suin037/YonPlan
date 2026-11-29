@@ -780,3 +780,7 @@ button:not(:disabled):active,[data-go]:active,[data-act]:active,a.btn:active,lab
 .tour button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){button:active,[data-go]:active,[data-act]:active,.is-press{transform:none}}
 .dim:active,.dim.is-press{transform:none;filter:none}
+/* 놓치기 쉬운 항목: 줄 전체(오른쪽 › 주변 여백까지)를 누를 수 있게 터치 영역을 카드 가장자리까지 넓혀요 */
+.f-miss-item{width:calc(100% + 32px);margin:-6px -16px;padding:6px 18px 6px 53px;box-sizing:border-box;border-radius:12px}
+.f-miss-item img{left:21px;top:12px}
+.f-miss-item .f-chev{right:16px;top:6px;width:28px;text-align:right}
