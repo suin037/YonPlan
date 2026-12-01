@@ -55,6 +55,8 @@ let R = buildReq(null);
 const CC = code => { const x = C(code); const e = S.extra && S.extra[code]; return e && !D.courses[code] ? { ...x, n: e.n || code, cr: e.cr || 3 } : x; };
 const pastCodes = () => S.taken.filter(x => x.sem < NOW_TERM).map(x => x.c);
 const nowCodes = () => S.taken.filter(x => x.sem === NOW_TERM).map(x => x.c);
+// 이번 학기 수강 중 + 로드맵에 담은 앞으로의 과목(홈·졸업요건 막대의 연하늘색)
+const planAhead = () => nowCodes().concat(S.plan.map(p => p.c));
 const allCodes = () => S.taken.map(x => x.c);
 const semOf = code => { const x = S.taken.find(t => t.c === code); return x ? x.sem : ''; };
 const isTaken = code => S.taken.some(t => t.c === code);
@@ -183,15 +185,18 @@ function vHome() {
   // 연세포탈처럼 이미 이수한 과목만 셉니다(이번 학기 수강 중은 넣지 않음)
   const d = pastCodes();
   const A0 = assign(R, d);
-  const need = R.ok ? R.total : 0, tot = A0.total;
+  // 연하늘색: 이번 학기 수강 중 + 로드맵에 담은 과목까지 넣었을 때(숫자·충족 판정은 이수 기준 그대로)
+  const A1 = assign(R, [...new Set(d.concat(planAhead()))]);
+  const need = R.ok ? R.total : 0, tot = A0.total, after = A1.total;
   // Figma 'LF/홈'(81:414) 그대로: 프로필 헤더 → 전체 이수율 박스 → 졸업요건 이수율 → 범례 → 놓치기 쉬운 항목
-  const fbar = (a, n) => n ? `<div class="f-bar"><i style="width:${Math.min(a, n) / n * 100}%"></i></div>` : '';
-  const reqRow = (label, a, n, go) => `<button type="button" class="f-req-row" ${go}><span class="f-req-l"><b>${label}</b><span>${fmt(a)} / ${n}학점</span></span>${fbar(a, n)}</button>`;
+  const fbar = (a, b, n) => n ? `<div class="f-bar"><i class="p" style="width:${Math.min(b, n) / n * 100}%"></i><i style="width:${Math.min(a, n) / n * 100}%"></i></div>` : '';
+  const reqRow = (label, a, b, n, go) => `<button type="button" class="f-req-row" ${go}><span class="f-req-l"><b>${label}</b><span>${fmt(a)} / ${n}학점</span></span>${fbar(a, b, n)}</button>`;
+  const legend = cls => `<div class="f-legend ${cls}"><span><i></i>이수</span><span><i class="p"></i>수강 중·계획</span></div>`;
   const reqBlock = !R.ok ? pendingCard(R) : `<section class="f-req">
       <div class="f-title"><h2>졸업요건 이수율</h2><button type="button" class="f-more" data-go="req">졸업요건 자세히 <span>›</span></button></div>
-      ${R.groups.map(g => g.pending ? `<div class="f-req-row"><span class="f-req-l"><b>${esc(g.n)}</b><span>준비 중</span></span></div>` : reqRow(esc(g.n.includes(' · ') ? g.n.replace(' · ', ' (') + ')' : g.n), A0.groupCr[g.k] || 0, g.need, 'data-go="req"')).join('')}
-      ${reqRow('3·4000단위', A0.u3, R.u3000, 'data-go="area" data-a="U3000"')}
-    </section>`;
+      ${R.groups.map(g => g.pending ? `<div class="f-req-row"><span class="f-req-l"><b>${esc(g.n)}</b><span>준비 중</span></span></div>` : reqRow(esc(g.n.includes(' · ') ? g.n.replace(' · ', ' (') + ')' : g.n), A0.groupCr[g.k] || 0, A1.groupCr[g.k] || 0, g.need, 'data-go="req"')).join('')}
+      ${reqRow('3·4000단위', A0.u3, A1.u3, R.u3000, 'data-go="area" data-a="U3000"')}
+    </section>${legend('f-legend-dark')}`;
   const missAll = missList(), miss = missAll.slice(0, 3);
   const pct = need ? Math.round(tot / need * 100) : null;
   return `<div class="scroll f-home">
@@ -201,7 +206,7 @@ function vHome() {
       <span class="f-total-l">전체 이수율</span>
       <span class="f-total-pct">${pct === null ? '—' : pct + '%'}</span>
       <span class="f-total-r"><b>${fmt(tot)} / ${need || '—'}학점</b><span>${gradDate(S.profile.grad)} 졸업 예정</span></span>
-      ${need ? `<div class="f-total-bar"><i style="width:${Math.min(tot, need) / need * 100}%"></i></div>` : ''}
+      ${need ? `<div class="f-total-bar"><i class="p" style="width:${Math.min(after, need) / need * 100}%"></i><i style="width:${Math.min(tot, need) / need * 100}%"></i></div>${legend('f-legend-light')}` : ''}
     </div>
     ${S.taken.length ? '' : '<button type="button" class="btn" data-go="register">런어스 캡처로 들은 과목 등록하기</button>'}
     ${reqBlock}
@@ -214,7 +219,8 @@ function vReq(p = {}) {
   if (!S.onboarded) return needSetup('졸업요건', '졸업요건');
   const d = pastCodes(), A0 = assign(R, d);
   // 연세포탈처럼 이미 이수한 과목만 셉니다(이번 학기 수강 중은 넣지 않음)
-  const dt = d, A1 = A0;
+  // 막대의 연하늘색만 수강 중·로드맵 계획 과목을 더해 보여 줍니다(숫자·충족 판정은 이수 기준)
+  const dt = [...new Set(d.concat(planAhead()))], A1 = assign(R, dt);
   const stPill = (n, n1, need, left) => (n >= need && !left) ? '<span class="pill ok">✓ 충족</span>'
     : `<span class="pill bad">${n < need ? fmt(need - n) + '학점 남음' : left + '과목 남음'}</span>`;
   const numTxt = (n, n1, need) => `${fmt(n)} / ${need}`;
