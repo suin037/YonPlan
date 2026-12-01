@@ -1,5 +1,5 @@
 """연플랜 발표 데모 영상(초안) 녹화 — npx vite preview --port 4173 를 먼저 띄운 뒤 실행
-페르소나: 김연세 — 경제학과 3학년, 이번 학기 심리학 복수전공 신청.
+페르소나: 김준기 — 경제학과 3학년, 이번 학기 심리학 복수전공 신청.
 화면 왼쪽에 장면 설명, 오른쪽에 페르소나 카드, 가운데 휴대폰 화면. 누르는 곳에는 동그라미 표시.
 사용: python3 record.py [BASE_URL] [OUT_DIR]
 """
@@ -49,7 +49,7 @@ OVERLAY = r"""
   window.__cap = (n, t, b) => { add(); const c = document.getElementById('dm-cap'); c.classList.add('hide');
     setTimeout(() => { c.innerHTML = (n ? `<div class="n">${n}</div>` : '') + `<div class="t">${t}</div><div class="b">${b}</div>`; c.classList.remove('hide'); }, 250); };
   window.__side = (cur) => { add(); const qs = ['복수전공을 하면 경제학 졸업요건은 어떻게 바뀌나요?', '이미 들은 심리학 과목도 인정되나요?', '아직 안 들은 필수 과목은 무엇인가요?', '남은 학기에 언제 들을지 정해 둘 수 있나요?'];
-    document.getElementById('dm-side').innerHTML = `<div class="h">PERSONA</div><div class="nm">김연세 (22)</div><div class="sub">경제학과 3학년 2학기<br>이번 학기 심리학 복수전공 신청<br>2028년 2월 졸업 예정</div><div class="q">궁금한 것</div><ul style="margin:0;padding:0">${qs.map((q, i) => `<li class="${i === cur ? 'on' : i < cur ? 'done' : ''}">${q}</li>`).join('')}</ul>`; };
+    document.getElementById('dm-side').innerHTML = `<div class="h">PERSONA</div><div class="nm">김준기 (22)</div><div class="sub">경제학과 3학년 2학기<br>이번 학기 심리학 복수전공 신청<br>2028년 2월 졸업 예정</div><div class="q">궁금한 것</div><ul style="margin:0;padding:0">${qs.map((q, i) => `<li class="${i === cur ? 'on' : i < cur ? 'done' : ''}">${q}</li>`).join('')}</ul>`; };
   window.__tap = (x, y) => { const d = document.createElement('div'); d.className = 'dm-tap'; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 800); };
   window.__card = (k, t, s) => { add(); let c = document.getElementById('dm-card'); if (!c) { c = document.createElement('div'); c.id = 'dm-card'; document.body.appendChild(c); }
     c.innerHTML = `<div class="k">${k}</div><div class="t">${t}</div><div class="s">${s}</div>`; c.classList.remove('hide'); };
@@ -100,7 +100,7 @@ async def main():
         scr = lambda sel: pg.locator('#screen ' + sel)
 
         # 장면 0: 표지
-        await pg.evaluate("() => window.__card('YON-PLAN DEMO', '복수전공을 신청한 학생은<br>무엇을 더 들어야 할까?', '경제학과 3학년 김연세 학생이 이번 학기 심리학 복수전공을 신청했습니다.<br>연플랜으로 바뀐 졸업요건을 확인해 봅니다.')")
+        await pg.evaluate("() => window.__card('YON-PLAN DEMO', '복수전공을 신청한 학생은<br>무엇을 더 들어야 할까?', '경제학과 3학년 김준기 학생이 이번 학기 심리학 복수전공을 신청했습니다.<br>연플랜으로 바뀐 졸업요건을 확인해 봅니다.')")
         await pg.wait_for_timeout(5200)
         await pg.evaluate("() => window.__cardHide()")
         await cap('1', '지금 내 졸업 현황', '들은 과목을 등록해 두면, 연세포탈처럼 <b>이미 이수한 과목</b>을 기준으로 졸업까지 남은 학점을 계산합니다.<br><br>지금은 <b>경제학 단일전공</b> 기준입니다.', 0)

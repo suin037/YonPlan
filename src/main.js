@@ -24,6 +24,8 @@ function blank() {
 }
 function withUi(data, mode) {
   const o = Object.assign(blank(), data || {}, { mode, rmFilter: 'all', stack: [{ s: 'home' }], flash: [] });
+  // 예시 학생 이름을 김연세 → 김준기(발표 페르소나)로 바꿨어요. 이미 저장된 체험 데이터도 맞춰요
+  if ((mode === 'demo' || mode === 'tour' || mode === 'ut') && o.name === '김연세') o.name = '김준기';
   // 예전 버전에서 시간표(tt)에 담았던 과목은 이번 학기 수강 중으로 옮겨요
   if (data && data.tt && !data.migratedTT) {
     const ids = (data.tt[data.main || 'A'] || []);
