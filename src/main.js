@@ -697,7 +697,7 @@ function animateGuide() {
 }
 function vGuide(p) {
   const i = Math.max(0, Math.min(GUIDE.length - 1, p.i || 0)); const g = GUIDE[i]; const last = i === GUIDE.length - 1;
-  return `${top('캡처하는 방법', { right: '<button type="button" class="act" data-act="pickImages">바로 사진 고르기</button>' })}<div class="scroll">
+  return `${top('이수 과목 등록하기', { right: '<button type="button" class="act" data-act="pickImages">바로 사진 고르기</button>' })}<div class="scroll">
     <div class="steps">${GUIDE.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}<span>${i + 1} / ${GUIDE.length}</span></div>
     ${guideArt(i)}
     <div><div style="font-size:21px;font-weight:800">${i + 1}. ${g.t}</div><p class="note" style="margin:6px 0 0;font-size:14.5px">${g.d}</p></div>
