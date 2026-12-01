@@ -481,7 +481,7 @@ function vAddPlan(p) {
 function vMe() {
   const pf = S.profile;
   const modeCard = S.mode === 'demo'
-    ? `<div class="card soft" style="display:flex;flex-direction:column;gap:10px"><div class="h3">예시 데이터로 체험 중입니다</div><p class="note" style="margin:0">체험 데이터는 내 정보와 따로 저장되며, 체험을 끝내면 내 정보 화면으로 돌아갑니다.</p><button type="button" class="btn" data-act="demoEnd">체험 끝내기</button><button type="button" class="btn weak" data-act="demoReset">예시 데이터 처음 상태로 되돌리기</button></div>`
+    ? `<div class="card soft" style="display:flex;flex-direction:column;gap:10px"><div class="h3">예시 데이터로 체험 중입니다</div><p class="note" style="margin:0">체험 데이터는 내 정보와 따로 저장되며, 체험을 끝내면 내 정보 화면으로 돌아갑니다.</p><button type="button" class="btn" data-act="demoEnd">체험 끝내기</button><button type="button" class="btn weak" data-act="demoReset">예시 데이터 처음 상태로 되돌리기</button><button type="button" class="btn weak" data-act="resetAskAll" style="background:transparent;box-shadow:inset 0 0 0 1px var(--g300);color:var(--g700)">앱 처음 화면으로 초기화</button></div>`
     : S.mode === 'real' ? `<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="h3">먼저 둘러보고 싶다면</div><p class="note" style="margin:0">24학번 경제학 · 심리학 복수전공 학생의 예시 데이터로 모든 기능을 사용할 수 있습니다. 내 정보는 그대로 유지됩니다.</p><button type="button" class="btn weak" data-act="demo">예시 데이터로 체험하기</button></div>` : '';
   const B = import.meta.env.BASE_URL;
   const head = `<div class="f-me-top"><button type="button" class="f-me-back" data-tab="home" aria-label="홈으로"><img src="${B}figma/back.svg" alt="" width="10" height="17"></button><h1>내 정보</h1></div>`;
@@ -887,6 +887,20 @@ function tourEnd() {
 window.addEventListener('resize', () => { if (tourAt >= 0) tour(tourAt); });
 
 /* ---------- 처음 방문 안내 ---------- */
+/* 앱 전체 초기화: 내 정보·체험 데이터·사용법 둘러보기 기록을 모두 지우고 처음 시작 화면으로 */
+function resetAsk() {
+  $layer.innerHTML = `<div class="dim center" data-act="closeSheet"><div class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <div class="h2" id="rTitle" style="margin:0">앱을 처음 상태로 초기화할까요?</div>
+    <p class="note" style="margin:0">입력한 학적·이수 과목·계획과 체험 데이터가 모두 지워지고, 처음 시작 화면으로 돌아갑니다. 되돌릴 수 없습니다.</p>
+    <button type="button" class="btn" data-act="resetAll">초기화하기</button>
+    <button type="button" class="btn weak" data-act="closeSheet">취소</button>
+  </div></div>`;
+}
+function resetAll() {
+  try { Object.keys(localStorage).filter(k => k.startsWith('yonplan.')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* 저장소를 못 쓰는 환경은 화면만 초기화 */ }
+  tourAt = -1; tourSaved = null;
+  S = withUi(null, 'new'); render(0); welcome();
+}
 function welcome() {
   $layer.innerHTML = `<div class="dim center"><div class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="wTitle">
     <div class="brand wbrand" aria-label="Yon-Plan"><img src="${import.meta.env.BASE_URL}logo.svg" alt="" class="brand-mark"><img src="${import.meta.env.BASE_URL}wordmark.svg" alt="Yon-Plan" class="brand-word"></div>
@@ -992,6 +1006,8 @@ document.addEventListener('click', e => {
     case 'tourEnd': tourEnd(); break;
     case 'tourShow': tourStart(); break;
     case 'demo': startMode('demo'); toast('예시 데이터로 체험을 시작합니다.'); break;
+    case 'resetAskAll': resetAsk(); break;
+    case 'resetAll': resetAll(); break;
     case 'demoReset': startMode('demo', { reset: true, go: 'me' }); toast('예시 데이터를 처음 상태로 되돌렸습니다.'); break;
     case 'demoEnd': startMode('real', { go: 'me' }); toast('체험을 종료했습니다.'); break;
     case 'wipe': if (window.confirm('이 기기에 저장된 학적, 이수 과목, 계획을 모두 삭제하시겠습니까? 되돌릴 수 없습니다.')) { store.del(KEY.real); startMode('real', { reset: true }); toast('저장된 내 정보를 삭제했습니다.'); } break;
